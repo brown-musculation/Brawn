@@ -4,7 +4,7 @@ Application web de suivi de musculation, en français : programme au poids du co
 
 Cette version est **synchronisée avec Supabase** : les comptes, séances, poids et photos sont enregistrés en ligne et retrouvés sur tous les appareils.
 
-Fichiers : `index.html` (l'application), `supabase.sql` (base de données et règles d'accès), `README.md`.
+Fichiers : `index.html` (l'application), `supabase.sql` et `supabase-photos.sql` (base de données, photos et règles d'accès), `manifest.webmanifest` et `icon-*.png` (icône d'écran d'accueil), `README.md`.
 
 ## Mise en route
 
@@ -12,15 +12,16 @@ Fichiers : `index.html` (l'application), `supabase.sql` (base de données et rè
 
 1. Ouvre ton projet Supabase, puis **SQL Editor > New query**.
 2. Colle tout le contenu de `supabase.sql` et clique sur **Run**. Le script crée les tables, les règles d'accès (Row Level Security) et la synchronisation en direct.
-3. Dans **Authentication > Sign In / Providers > Email**, règle la longueur minimale du mot de passe sur **10**.
-4. Choisis le mode d'inscription :
+3. Dans le SQL Editor, exécute ensuite `supabase-photos.sql` de la même façon. Il crée le dossier de stockage des photos et limite chaque compte à 30 photos.
+4. Dans **Authentication > Sign In / Providers > Email**, règle la longueur minimale du mot de passe sur **10**.
+5. Choisis le mode d'inscription :
    - « Confirm email » **activé** (par défaut) : chaque personne doit cliquer sur un lien reçu par e-mail avant de se connecter. C'est le plus sûr. Le service d'e-mail intégré de Supabase est limité à quelques messages par heure : pour un usage régulier, ajoute un fournisseur SMTP dans **Authentication > SMTP Settings**.
    - « Confirm email » **désactivé** : la connexion est immédiate après l'inscription, mais n'importe qui peut créer un compte avec une adresse e-mail qui n'est pas la sienne.
-5. Dans **Authentication > URL Configuration**, renseigne **Site URL** et **Redirect URLs** avec l'adresse de ton site GitHub Pages (étape 2). Sans cela, le lien « Mot de passe oublié » ne revient pas sur l'application.
+6. Dans **Authentication > URL Configuration**, renseigne **Site URL** et **Redirect URLs** avec l'adresse de ton site GitHub Pages (étape 2). Sans cela, le lien « Mot de passe oublié » ne revient pas sur l'application.
 
 ### 2. Publier sur GitHub Pages
 
-1. Crée un dépôt GitHub et ajoute `index.html`, `supabase.sql` et `README.md` à la racine.
+1. Crée un dépôt GitHub et ajoute tous les fichiers à la racine (y compris `manifest.webmanifest` et les trois icônes).
 2. **Settings > Pages > Build and deployment** : « Deploy from a branch », branche `main`, dossier `/ (root)`.
 3. Le site est disponible à `https://TON-PSEUDO.github.io/NOM-DU-DEPOT/`.
 
@@ -46,7 +47,7 @@ L'URL du projet et la clé publique (`sb_publishable_...`) sont en haut du scrip
 - Les mots de passe sont gérés par Supabase Auth (hachage côté serveur).
 - Les règles d'accès sont appliquées par la base de données : un utilisateur ne peut lire et écrire que ses propres données, et personne ne peut changer son rôle depuis l'application.
 - L'administrateur peut lire toutes les données, y compris les photos, l'e-mail et la date de naissance des comptes. L'inscription le précise à l'utilisateur.
-- Les photos sont stockées dans la base (réduites avant envoi). Le plan gratuit offre 500 Mo de base de données : compte quelques centaines de photos au total.
+- Les photos sont stockées dans Supabase Storage (dossier privé `photos`), réduites à 800 pixels avant l'envoi, avec une miniature dans la base. Chaque compte est limité à 30 photos. Le plan gratuit offre 1 Go de stockage de fichiers et 500 Mo de base : cela représente plusieurs milliers de photos au total. Les photos enregistrées avant cette version restent lisibles.
 - Limite connue : le service de synchronisation en direct ne diffuse pas les suppressions. Une suppression faite sur un appareil apparaît sur les autres au prochain retour sur l'application ou au bout d'une minute.
 - Le plan gratuit de Supabase met un projet en pause après une semaine sans activité.
 
