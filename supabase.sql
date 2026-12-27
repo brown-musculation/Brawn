@@ -142,3 +142,6 @@ end $$;
 -- Crée d'abord ton compte dans l'application avec ton adresse e-mail,
 -- puis remplace l'adresse ci-dessous et exécute cette ligne seule :
 -- update public.profiles set role = 'admin' where email = 'TON_ADRESSE@exemple.ch';
+
+-- 9. Photos : voir aussi supabase-photos.sql (Storage et plafond de 30 photos par compte).
+-- Exécute ce second fichier après celui-ci.
