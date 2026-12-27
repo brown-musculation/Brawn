@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0f18">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Brawn"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Brawn</title>
 <meta name="description" content="Brawn : suivi d'entraînement en musculation, programme poids du corps et salle de sport, séances, poids et photos de progression, synchronisés entre appareils.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap">
@@ -499,6 +500,7 @@ var LIBNAMES={};LIB.forEach(function(x){LIBNAMES[norm(x.n)]=1});
 /* ---------- state ---------- */
 var root=document.getElementById('root');
 var db=null,userCap=null,client=null;
+var PHOTO_MAX=30;
 var SB_URL='https://pyxxxmhutukprntpqlpa.supabase.co',SB_KEY='sb_publishable_Frtnr1lsf3fIh1KDNVMajA_ADqzTsZu';
 
 /* ---------- couche de données Supabase (même interface que doc/collection) ---------- */
@@ -506,7 +508,7 @@ function makeSbDb(c){
   var T='docs',L=[],chan=null,timer=null;
   function err(e){
     var x=new Error(e&&e.message||'error'),m=String(e&&e.message||'').toLowerCase(),cd=e&&e.code;
-    x.code=(cd==='42501'||m.indexOf('row-level security')>=0||m.indexOf('permission')>=0||m.indexOf('not allowed')>=0)?'denied':(cd==='53100'||m.indexOf('quota')>=0||m.indexOf('no space')>=0)?'quota_exceeded':(cd==='PGRST301'||m.indexOf('jwt')>=0)?'unauthenticated':'unavailable';
+    x.code=m.indexOf('photo_limit')>=0?'photo_limit':(cd==='42501'||m.indexOf('row-level security')>=0||m.indexOf('permission')>=0||m.indexOf('not allowed')>=0)?'denied':(cd==='53100'||m.indexOf('quota')>=0||m.indexOf('no space')>=0)?'quota_exceeded':(cd==='PGRST301'||m.indexOf('jwt')>=0)?'unauthenticated':'unavailable';
     return x;
   }
   function snap(path,data){var ex=data!==undefined&&data!==null;return {id:path.split('/').pop(),exists:ex,data:function(){return ex?JSON.parse(JSON.stringify(data)):undefined},metadata:{fromCache:false}}}
@@ -545,7 +547,7 @@ function makeSbDb(c){
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:T},onDocEv)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'profiles'},function(){L.slice().forEach(function(l){if(l.path==='accounts')startL(l)})})
       .subscribe();
-    timer=setInterval(function(){if(!document.hidden)L.slice().forEach(function(l){if(l.kind==='col')startL(l)})},60000);
+    timer=setInterval(function(){if(!document.hidden)L.slice().forEach(function(l){if(l.kind==='col'&&l.path.slice(-7)!=='/photos')startL(l)})},60000);
     document.addEventListener('visibilitychange',vis);
   }
   function dropChan(){
@@ -553,8 +555,30 @@ function makeSbDb(c){
     chan=null;clearInterval(timer);timer=null;document.removeEventListener('visibilitychange',vis);
   }
   function sub(l){L.push(l);startL(l);return function(){L=L.filter(function(x){return x!==l});if(!L.length)dropChan()}}
+  function imgDoc(u,id,p){
+    var path=u+'/'+id+'.jpg',B=c.storage.from('photos');
+    return {
+      get:async function(){
+        var r=await B.download(path);
+        if(!r.error&&r.data){
+          var url=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(r.data)});
+          return snap(p,{data:url});
+        }
+        return snap(p,await getDoc(p));
+      },
+      set:async function(d){
+        var blob=await (await fetch(d.data)).blob();
+        var r=await B.upload(path,blob,{contentType:'image/jpeg',upsert:true});if(r.error)throw err(r.error);
+      },
+      delete:async function(){
+        var r=await B.remove([path]);if(r.error)throw err(r.error);
+        try{await c.from(T).delete().eq('path',p)}catch(e){}
+      },
+      onSnapshot:function(){return function(){}}
+    };
+  }
   return {
-    doc:function(p){return {
+    doc:function(p){var im=/^d\/([^\/]+)\/img\/([^\/]+)$/.exec(p);if(im)return imgDoc(im[1],im[2],p);return {
       get:async function(){if(p.indexOf('accounts/')===0||p.indexOf('signups/')===0)return snap(p,undefined);return snap(p,await getDoc(p))},
       set:async function(d){var r=await c.from(T).upsert({path:p,data:d},{onConflict:'path'});if(r.error)throw err(r.error);applyLocal(p,d)},
       delete:async function(){
@@ -616,6 +640,7 @@ function busy(path){return chains[path]&&chains[path].running}
 function fail(e){
   var c=e&&e.code,m='Enregistrement impossible.';
   if(c==='denied') m=(S.auth&&S.auth.role==='admin')?'Mode consultation : l\'administrateur ne peut pas modifier les données des utilisateurs.':'Action refusée : tu ne peux modifier que tes propres données.';
+  else if(c==='photo_limit') m='Limite de '+PHOTO_MAX+' photos atteinte. Supprime une photo pour en ajouter.';
   else if(c==='quota_exceeded') m='Espace de stockage plein. Supprime des données pour continuer.';
   else if(c==='invalid_argument') m='Enregistrement refusé : ton accès à la page ne permet pas d\'écrire. Demande le niveau Contributeur au propriétaire.';
   else if(c==='resource_exhausted') m='Trop d\'actions rapprochées. Réessaie dans un instant.';
@@ -1367,10 +1392,10 @@ async function makePhoto(file){
   var bmp;
   if(window.createImageBitmap)bmp=await createImageBitmap(file);
   else bmp=await new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){res(im)};im.onerror=rej;im.src=u});
-  var side=1000,q=.78,full=drawTo(bmp,side,q);
-  for(var i=0;i<8&&full.length>190000;i++){q-=.08;if(q<.45){q=.6;side=Math.round(side*.8)}full=drawTo(bmp,side,q)}
-  if(full.length>230000)throw new Error('too_large');
-  return {full:full,thumb:drawTo(bmp,360,.7)};
+  var side=800,q=.75,full=drawTo(bmp,side,q);
+  for(var i=0;i<8&&full.length>110000;i++){q-=.08;if(q<.45){q=.6;side=Math.round(side*.8)}full=drawTo(bmp,side,q)}
+  if(full.length>140000)throw new Error('too_large');
+  return {full:full,thumb:drawTo(bmp,300,.65)};
 }
 function loginOk(auth,remember){
   S.auth=auth;S.fails=0;S.loginErr='';S.lastRoute='';
@@ -1489,6 +1514,7 @@ document.addEventListener('click',async function(ev){
       doRender('keep');break}
     case 'psave':{
       var d2=S.photoDraft,u2=S.viewU;if(!d2||d2.busy)return;
+      if(Object.keys(S.photos).length>=PHOTO_MAX){toast('Limite de '+PHOTO_MAX+' photos atteinte. Supprime une photo pour en ajouter.');return}
       d2.busy=true;doRender('keep');
       try{
         var pid2=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
