@@ -1,10 +1,10 @@
 # Brawn
 
-Application web de suivi de musculation, en français : programme au poids du corps ou en salle (153 exercices), séances avec séries et répétitions, chrono de repos, calendrier, courbe de poids avec tendance, photos de progression et axes d'amélioration calculés.
+Application web de suivi de musculation, en français : programme au poids du corps ou en salle (153 exercices), séances avec charges, répétitions ou durées selon l'exercice, animation de chaque mouvement, chrono de repos, calendrier, courbe de poids avec tendance, mensurations, photos de progression et axes d'amélioration calculés.
 
 Cette version est **synchronisée avec Supabase** : les comptes, séances, poids et photos sont enregistrés en ligne et retrouvés sur tous les appareils.
 
-Fichiers : `index.html` (l'application), `supabase.sql` et `supabase-photos.sql` (base de données, photos et règles d'accès), `manifest.webmanifest` et `icon-*.png` (icône d'écran d'accueil), `README.md`.
+Fichiers : `index.html` (l'application), `supabase.sql`, `supabase-photos.sql` et `supabase-compte.sql` (base de données, photos, règles d'accès et suppression de compte), `manifest.webmanifest` et `icon-*.png` (icône d'écran d'accueil), `README.md`.
 
 ## Mise en route
 
@@ -13,6 +13,7 @@ Fichiers : `index.html` (l'application), `supabase.sql` et `supabase-photos.sql`
 1. Ouvre ton projet Supabase, puis **SQL Editor > New query**.
 2. Colle tout le contenu de `supabase.sql` et clique sur **Run**. Le script crée les tables, les règles d'accès (Row Level Security) et la synchronisation en direct.
 3. Dans le SQL Editor, exécute ensuite `supabase-photos.sql` de la même façon. Il crée le dossier de stockage des photos et limite chaque compte à 30 photos.
+   Si ta base existait avant l'ajout de la suppression de compte, exécute aussi `supabase-compte.sql`. Sur une nouvelle installation, `supabase.sql` le contient déjà.
 4. Dans **Authentication > Sign In / Providers > Email**, règle la longueur minimale du mot de passe sur **10**.
 5. Choisis le mode d'inscription :
    - « Confirm email » **activé** (par défaut) : chaque personne doit cliquer sur un lien reçu par e-mail avant de se connecter. C'est le plus sûr. Le service d'e-mail intégré de Supabase est limité à quelques messages par heure : pour un usage régulier, ajoute un fournisseur SMTP dans **Authentication > SMTP Settings**.
@@ -53,4 +54,4 @@ L'URL du projet et la clé publique (`sb_publishable_...`) sont en haut du scrip
 
 ## Fonctions
 
-Inscription autonome, bibliothèque de 153 exercices (filtres « Sans matériel » et « Salle de sport »), séances modifiables, répétitions avec dernier résultat et record, poids avec tendance (30 jours, 90 jours, tout), photos avant et maintenant, axes d'amélioration (régularité, équilibre musculaire, progression, rythme de poids), signalements, mot de passe oublié.
+Inscription autonome, bibliothèque de 153 exercices (filtres « Sans matériel » et « Salle de sport »), séances modifiables, saisie adaptée à l'exercice (kg et répétitions, répétitions seules, secondes, minutes et distance) avec dernier résultat et record, animations, poids avec tendance (30 jours, 90 jours, tout), mensurations, photos avant et maintenant, axes d'amélioration (régularité, équilibre musculaire, progression, rythme de poids), signalements, mot de passe oublié, suppression de son compte.

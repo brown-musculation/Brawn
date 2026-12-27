@@ -87,6 +87,22 @@ end $$;
 revoke all on function public.admin_delete_user(text) from public, anon;
 grant execute on function public.admin_delete_user(text) to authenticated;
 
+-- 5 bis. Suppression de son propre compte (identique à supabase-compte.sql)
+create or replace function public.delete_my_account(confirm boolean default false) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not allowed'; end if;
+  if not exists (select 1 from public.profiles where id = uid and role = 'user') then
+    raise exception 'not allowed';   -- un administrateur ne peut pas se supprimer ici
+  end if;
+  if confirm is not true then return 'ready'; end if;   -- simple vérification, rien n'est supprimé
+  delete from auth.users where id = uid;   -- supprime aussi le profil et les documents (cascade)
+  return 'deleted';
+end $$;
+revoke all on function public.delete_my_account(boolean) from public, anon;
+grant execute on function public.delete_my_account(boolean) to authenticated;
+
 -- 6. Règles d'accès (Row Level Security)
 alter table public.profiles enable row level security;
 alter table public.docs     enable row level security;
