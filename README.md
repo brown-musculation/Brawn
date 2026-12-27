@@ -4,7 +4,7 @@ Application web de suivi de musculation, en français : programme au poids du co
 
 Cette version est **synchronisée avec Supabase** : les comptes, séances, poids et photos sont enregistrés en ligne et retrouvés sur tous les appareils.
 
-Fichiers : `index.html` (l'application), `supabase.sql`, `supabase-photos.sql` et `supabase-compte.sql` (base de données, photos, règles d'accès et suppression de compte), `manifest.webmanifest` et `icon-*.png` (icône d'écran d'accueil), `README.md`.
+Fichiers : `index.html` (l'application), `supabase.sql`, `supabase-photos.sql`, `supabase-compte.sql` et `supabase-amis.sql` (base de données, photos, règles d'accès, suppression de compte, amis et messagerie), `manifest.webmanifest` et `icon-*.png` (icône d'écran d'accueil), `README.md`.
 
 ## Mise en route
 
@@ -12,7 +12,7 @@ Fichiers : `index.html` (l'application), `supabase.sql`, `supabase-photos.sql` e
 
 1. Ouvre ton projet Supabase, puis **SQL Editor > New query**.
 2. Colle tout le contenu de `supabase.sql` et clique sur **Run**. Le script crée les tables, les règles d'accès (Row Level Security) et la synchronisation en direct.
-3. Dans le SQL Editor, exécute ensuite `supabase-photos.sql` de la même façon. Il crée le dossier de stockage des photos et limite chaque compte à 30 photos.
+3. Dans le SQL Editor, exécute ensuite `supabase-photos.sql` de la même façon. Il crée le dossier de stockage des photos et limite chaque compte à 30 photos. Exécute enfin `supabase-amis.sql` pour activer les amis et la messagerie ; sans lui, le reste de l'application fonctionne.
    Si ta base existait avant l'ajout de la suppression de compte, exécute aussi `supabase-compte.sql`. Sur une nouvelle installation, `supabase.sql` le contient déjà.
 4. Dans **Authentication > Sign In / Providers > Email**, règle la longueur minimale du mot de passe sur **10**.
 5. Choisis le mode d'inscription :
@@ -52,6 +52,16 @@ L'URL du projet et la clé publique (`sb_publishable_...`) sont en haut du scrip
 - Limite connue : le service de synchronisation en direct ne diffuse pas les suppressions. Une suppression faite sur un appareil apparaît sur les autres au prochain retour sur l'application ou au bout d'une minute.
 - Le plan gratuit de Supabase met un projet en pause après une semaine sans activité.
 
+## Publier une nouvelle version
+
+La version est dans la balise `brawn-version`, au début de `index.html` (format `AAAA-MM-JJ.NN`). Augmente-la à chaque mise en ligne : les personnes qui ont l'application ouverte voient alors un bouton « Actualiser ». GitHub Pages peut mettre une dizaine de minutes à servir le nouveau fichier.
+
+## Amis et messagerie
+
+- Une demande d'ami se fait par identifiant exact et doit être acceptée avant tout message. Chacun peut refuser, retirer, bloquer ou signaler.
+- Un ami ne voit que l'identifiant, le pseudo et ce qui lui est envoyé.
+- Dans l'application, l'administrateur ne voit que les messages signalés. Les messages ne sont pas chiffrés de bout en bout : la personne qui gère le projet Supabase peut techniquement les lire dans la base.
+
 ## Fonctions
 
-Inscription autonome, bibliothèque de 153 exercices (filtres « Sans matériel » et « Salle de sport »), séances modifiables, saisie adaptée à l'exercice (kg et répétitions, répétitions seules, secondes, minutes et distance) avec dernier résultat et record, animations, poids avec tendance (30 jours, 90 jours, tout), mensurations, photos avant et maintenant, axes d'amélioration (régularité, équilibre musculaire, progression, rythme de poids), signalements, mot de passe oublié, suppression de son compte.
+Inscription autonome avec programme créé selon l'objectif, le lieu, le niveau et le nombre de séances, conseils selon l'objectif, résumé de fin de séance, amis, messagerie et partage de séances, bibliothèque de 153 exercices (filtres « Sans matériel » et « Salle de sport »), séances modifiables, saisie adaptée à l'exercice (kg et répétitions, répétitions seules, secondes, minutes et distance) avec dernier résultat et record, animations, poids avec tendance (30 jours, 90 jours, tout), mensurations, photos avant et maintenant, axes d'amélioration (régularité, équilibre musculaire, progression, rythme de poids), signalements, mot de passe oublié, suppression de son compte.
