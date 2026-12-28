@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="brawn-version" content="2026-12-27.06"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b0d16">
+<html lang="fr"><head><meta charset="utf-8"><meta name="brawn-version" content="2026-12-28.01"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b0d16">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Brawn"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Brawn</title>
 <meta name="description" content="Brawn : suivi d'entraînement en musculation, programme poids du corps et salle de sport, séances, poids et photos de progression, synchronisés entre appareils.">
@@ -326,6 +326,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Éléments propres aux thèmes Clair, Sombre et Translucide, masqués dans Origine */
 .ring,.tab svg,.hero .val{display:none}.hero-h,.hero-h>div{display:contents}
 .hot{color:var(--accent)}
+/* Installation, image de séance, confidentialité */
+.stp{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.stp li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.stp li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.stw{display:flex;justify-content:center}
+.modal .stw img{width:auto;height:min(54vh,560px);aspect-ratio:9/16;border-radius:22px;background:var(--surface2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lgl{display:flex;flex-direction:column;gap:22px;line-height:1.5}.lgl p{margin:0}.lgl p+p{margin-top:8px}.lgl section{display:flex;flex-direction:column;gap:8px}
+.lgl ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.back.lk{display:inline-flex;padding:0;text-decoration:underline;text-underline-offset:3px}
+.hero .stamp{color:#2a1b00;border-color:#2a1b00}
 /* Choix du thème */
 .thm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .thm button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;color:inherit;font-family:var(--sys);font-size:.8rem;font-weight:600}
@@ -351,7 +361,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   --thumb:rgba(255,255,255,.22);--thumb-sh:inset 0 1px 0 rgba(255,255,255,.36);--plan:rgba(255,255,255,.45);
   --ph:#c2c8d6;--tab-on:rgba(255,255,255,.17);--tabs-sh:var(--edge),0 14px 34px rgba(0,0,0,.45);
   --sheet:linear-gradient(170deg,#262c46,#171b2c);--sheet-sh:inset 0 1px 0 rgba(255,255,255,.28);
-  --msg:rgba(255,255,255,.14);--pill:#e8ecf4;--pill-ok:#b5e6bd;--pill-warn:#ffd18f;--fade:rgba(11,13,22,.94);--hot:var(--accent);
+  --msg:rgba(255,255,255,.14);--pill:#e8ecf4;--pill-ok:#b5e6bd;--pill-warn:#ffd18f;--fade:rgba(11,13,22,.94);--hot:var(--link);
 }
 html{background:var(--bg)}
 body{background:none}
@@ -1237,7 +1247,7 @@ function doRender(force){
   if(!force&&(inputFocused()||S.lib)){renderLater=true;return}
   renderLater=false;
   var y=window.scrollY,kp={},rk=route();if(rk===S.keepRoute)root.querySelectorAll('[data-keep]').forEach(function(e){kp[e.id]=e.value});S.keepRoute=rk;
-  render();Object.keys(kp).forEach(function(i){var e=document.getElementById(i);if(e)e.value=kp[i]});
+  render();Object.keys(kp).forEach(function(i){var e=document.getElementById(i);if(e)e.value=kp[i]});if(rk==='accueil')maybeInstall();
   if(force===true||force==='keep')window.scrollTo(0,y);
 }
 setInterval(function(){if(renderLater&&!inputFocused()&&!S.lib)doRender(false)},4000);
@@ -1472,30 +1482,31 @@ function improveCard(){
   return h+'</div>';
 }
 function signupView(){
-  return '<div class="center"><div class="stack" style="gap:8px"><div class="brand">Brawn<span>.</span></div><p class="line muted" style="margin:0">Crée ton compte pour suivre tes séances et ta progression.</p></div>'+
+  return '<div class="center"><div class="stack" style="gap:8px"><div class="brand">Brawn<span>.</span></div><p class="line muted" style="margin:0">Crée ton compte pour suivre tes séances et ta progression.'+(invitedBy()?' Tu pourras ensuite ajouter <b>'+esc(invitedBy())+'</b>, qui t\'a invité.':'')+'</p></div>'+inAppNote()+
    '<form id="signForm" class="card stack" style="gap:14px" novalidate>'+
    '<div class="f2"><div><label for="su-first">Prénom</label><input type="text" id="su-first" autocomplete="given-name" maxlength="40"></div><div><label for="su-last">Nom</label><input type="text" id="su-last" autocomplete="family-name" maxlength="40"></div></div>'+
    '<div><label for="su-birth">Date de naissance</label><input type="date" id="su-birth" autocomplete="bday" max="'+dkey(new Date())+'"></div>'+
    '<div><label for="su-mail">Adresse e-mail</label><input type="text" inputmode="email" id="su-mail" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" placeholder="prenom@exemple.ch"></div>'+
    '<div><label for="su-country">Pays</label><select id="su-country"><option value="">Choisir un pays</option>'+countryOptions()+'</select></div>'+
-   '<div><label for="su-u">Identifiant</label><input type="text" id="su-u" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="prenom.nom"><div class="muted small" style="margin-top:4px">Il sert à te connecter. Minuscules, chiffres, point et tiret.</div></div>'+
+   '<div><label for="su-u">Identifiant</label><input type="text" id="su-u" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="prenom.nom"><div class="muted small" style="margin-top:4px">Tes amis te trouvent avec cet identifiant. Minuscules, chiffres, point et tiret.</div></div>'+
    '<div><label for="su-pw">Mot de passe</label><div class="row"><input type="password" id="su-pw" class="grow" autocomplete="new-password"><button type="button" class="btn sm" data-act="showpw2">Afficher</button></div><div class="str" style="margin-top:8px"><i id="su-bar"></i></div><div class="muted small" id="su-hint" style="margin-top:4px">10 caractères minimum, avec des lettres et des chiffres.</div></div>'+
    '<div><label for="su-pw2">Confirmer le mot de passe</label><input type="password" id="su-pw2" autocomplete="new-password"></div>'+
-   '<label class="ck" for="su-ok"><input type="checkbox" id="su-ok"><span>J\'accepte que l\'administrateur voie ces informations. Elles servent uniquement à gérer le compte.</span></label>'+
+   '<label class="ck" for="su-ok"><input type="checkbox" id="su-ok"><span>J\'ai lu la page de confidentialité. J\'accepte que Brawn enregistre mes données, y compris le poids, les mensurations et les photos que j\'ajoute, et que l\'administrateur puisse les consulter.</span></label><div class="small">'+privacyLink('Lire la page de confidentialité')+'</div>'+
    '<div class="err" id="su-err" role="alert">'+esc(S.signErr)+'</div><button class="btn primary block" type="submit" id="su-btn">Créer mon compte</button></form>'+
    '<p class="muted small" style="margin:0;text-align:center">Déjà un compte ? <button type="button" class="back" style="display:inline-flex;padding:0 0 0 4px" data-act="tologin">Se connecter</button></p></div>';
 }
 function loginView(){
-  return '<div class="center"><div class="stack" style="gap:8px"><div class="brand">Brawn<span>.</span></div><p class="line muted" style="margin:0">Ton programme de musculation. Connecte-toi pour valider tes séances.</p></div>'+
+  return '<div class="center"><div class="stack" style="gap:8px"><div class="brand">Brawn<span>.</span></div><p class="line muted" style="margin:0">Ton programme de musculation. Connecte-toi pour valider tes séances.</p></div>'+inAppNote()+
    '<form id="loginForm" class="card stack" style="gap:14px">'+
    '<div><label for="lu">Adresse e-mail</label><input type="text" inputmode="email" id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="prenom@exemple.ch"></div>'+
    '<div><label for="lp">Mot de passe</label><div class="row"><input type="password" id="lp" name="password" class="grow" autocomplete="current-password"><button type="button" class="btn sm" data-act="showpw" id="lshow">Afficher</button></div></div>'+
    ''+(S.notice?'<div class="muted small" role="status">'+esc(S.notice)+'</div>':'')+'<div class="err" id="lerr" role="alert">'+esc(S.loginErr)+'</div><button class="btn primary block" type="submit" id="lbtn">Se connecter</button></form>'+
    '<p class="muted small" style="margin:0;text-align:center"><button type="button" class="back" style="display:inline-flex;padding:0" data-act="forgot">Mot de passe oublié</button></p>'+
-   '<p class="muted small" style="margin:0;text-align:center">Pas encore de compte ? <button type="button" class="back" style="display:inline-flex;padding:0 0 0 4px" data-act="tosignup">Créer un compte</button></p></div>';
+   '<p class="muted small" style="margin:0;text-align:center">Pas encore de compte ? <button type="button" class="back" style="display:inline-flex;padding:0 0 0 4px" data-act="tosignup">Créer un compte</button></p><p class="small" style="margin:0;text-align:center">'+privacyLink('Confidentialité')+'</p></div>';
 }
 function render(){
   if(S.fatal){document.body.classList.add('hide-tabs');root.innerHTML=S.fatal;return}
+  if(route()==='confidentialite'){S.lastRoute='';document.body.classList.add('hide-tabs');root.innerHTML=privacyPage();return}
   if(S.recovery){document.body.classList.add('hide-tabs');root.innerHTML=recoveryView();return}
   if(!S.auth){document.body.classList.add('hide-tabs');root.innerHTML=S.signup?signupView():loginView();return}
   var r=route(),body='',tab='',hide=false,isAdmin=S.auth.role==='admin',tabs='';
@@ -1638,10 +1649,10 @@ function statRow(s){
 function showSummary(k){
   var s=summaryOf(k);S.sumKey=k;
   openSheet('Résumé de la séance','<div><div class="eyebrow">Séance validée</div><h2 class="wrapt">'+esc(s.name)+'</h2></div>'+statRow(s)+
-    (s.rec.length?'<div><h3>'+(s.rec.length>1?s.rec.length+' records battus':'Record battu')+'</h3><div class="list">'+s.rec.map(function(r){return '<div class="li"><span class="wrapt">'+esc(r.n)+'<span class="muted small" style="display:block">Avant : '+esc(r.o)+'</span></span><b class="num" class="hot" style="white-space:nowrap">'+esc(r.v)+'</b></div>'}).join('')+'</div></div>':
+    (s.rec.length?'<div><h3>'+(s.rec.length>1?s.rec.length+' records battus':'Record battu')+'</h3><div class="list">'+s.rec.map(function(r){return '<div class="li"><span class="wrapt">'+esc(r.n)+'<span class="muted small" style="display:block">Avant : '+esc(r.o)+'</span></span><b class="num hot" style="white-space:nowrap">'+esc(r.v)+'</b></div>'}).join('')+'</div></div>':
      '<div class="muted small">'+(s.first?'Tes résultats du jour serviront de référence pour les prochaines séances.':'Pas de nouveau record aujourd\'hui. La régularité fait la progression.')+'</div>')+
     (s.vol?'<div class="muted small">Charge totale : somme des kilos multipliés par les répétitions, tels que tu les as notés.</div>':'')+
-    '<div class="row"><button class="btn primary grow" data-act="sheetclose">Fermer</button><button class="btn grow" data-act="sharesum">Partager</button></div>');
+    '<button class="btn primary block" data-act="story">Créer une image à partager</button><div class="row"><button class="btn grow" data-act="sharesum">Envoyer à un ami</button><button class="btn grow" data-act="sheetclose">Fermer</button></div>');
 }
 
 /* ---------- nouvelle version en ligne ---------- */
@@ -1709,10 +1720,11 @@ function friendsView(){
   var h='<div class="stack"><div><div class="eyebrow">Ensemble</div><h1>Amis</h1></div>',soc=S.soc;
   if(soc.off)return h+'<div class="card muted">Les amis et la messagerie ne sont pas disponibles pour le moment.</div></div>';
   if(!soc.ready)return h+'<div class="card muted">Chargement.</div></div>';
+  h+=invitedCard();
   var inc=socOf('incoming'),fr=socOf('friend').slice().sort(function(a,b){return (b.last_id||0)-(a.last_id||0)}),out=socOf('outgoing'),bl=socOf('blocked');
   if(inc.length)h+='<div class="card stack" style="gap:8px"><h3>Demandes reçues</h3><div class="list">'+inc.map(function(f){return '<div class="li wrapr">'+avatar(f.pseudo)+who(f)+'<span class="row wrapr" style="gap:6px"><button class="btn sm primary" data-soc="accept" data-u="'+esc(f.username)+'">Accepter</button><button class="btn sm" data-soc="remove" data-u="'+esc(f.username)+'">Refuser</button><button class="btn sm danger" data-soc="block" data-u="'+esc(f.username)+'">Bloquer</button></span></div>'}).join('')+'</div></div>';
   h+='<div class="card stack" style="gap:8px"><h3>Mes amis</h3>'+(fr.length?'<div class="list">'+fr.map(function(f){return '<button class="li fr" data-go="ami-'+esc(f.username)+'">'+avatar(f.pseudo)+'<span class="grow"><b class="wrapt" style="display:block">'+esc(f.pseudo)+'</b><span class="muted small one">'+(f.last_body?(f.last_mine?'Toi : ':'')+esc(f.last_body):'Aucun message')+'</span></span>'+(+f.unread?'<span class="pill acc">'+f.unread+'</span>':'<span class="muted" aria-hidden="true">&rsaquo;</span>')+'</button>'}).join('')+'</div>':'<div class="muted small">Pas encore d\'ami. Envoie une demande avec l\'identifiant de la personne.</div>')+'</div>';
-  h+='<div class="card stack" style="gap:12px"><h3>Ajouter un ami</h3><form id="frForm" class="row" style="align-items:flex-end"><div class="grow"><label for="fr-u">Identifiant</label><input type="text" id="fr-u" data-keep="1" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="prenom.nom"></div><button class="btn primary" type="submit">Envoyer</button></form>'+
+  h+=inviteCard()+'<div class="card stack" style="gap:12px"><h3>Ajouter un ami</h3><form id="frForm" class="row" style="align-items:flex-end"><div class="grow"><label for="fr-u">Identifiant</label><input type="text" id="fr-u" data-keep="1" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="prenom.nom"></div><button class="btn primary" type="submit">Envoyer</button></form>'+
     '<div class="muted small">Ton identifiant : <b>'+esc(S.auth.u)+'</b>. Un ami voit ton identifiant, ton pseudo et ce que tu lui envoies. Il ne voit pas ton poids, tes mensurations, tes photos ni ton e-mail. N\'accepte que des personnes que tu connais.</div></div>';
   if(out.length)h+='<div class="card stack" style="gap:8px"><h3>Demandes envoyées</h3><div class="list">'+out.map(function(f){return '<div class="li">'+who(f)+'<button class="btn sm" data-soc="remove" data-u="'+esc(f.username)+'">Annuler</button></div>'}).join('')+'</div></div>';
   if(bl.length)h+='<div class="card stack" style="gap:8px"><h3>Personnes bloquées</h3><div class="list">'+bl.map(function(f){return '<div class="li"><span class="wrapt">'+esc(f.username)+'</span><button class="btn sm" data-soc="unblock" data-u="'+esc(f.username)+'">Débloquer</button></div>'}).join('')+'</div></div>';
@@ -1755,7 +1767,7 @@ function cleanShare(s){
 function openShare(s){
   S.toShare=cleanShare(s);var fr=socOf('friend');
   openSheet('Partager','<div class="row between"><h2>Partager</h2><button class="btn sm" data-act="sheetclose">Fermer</button></div><div class="muted small wrapt">'+esc(s.name)+(s.k==='bilan'?' : tes résultats et tes charges du jour seront visibles par l\'ami choisi.':' : la liste des exercices, sans tes résultats.')+'</div>'+
-    (fr.length?'<div class="list">'+fr.map(function(f){return '<div class="li">'+avatar(f.pseudo)+who(f)+'<button class="btn sm primary" data-soc="share" data-u="'+esc(f.username)+'">Envoyer</button></div>'}).join('')+'</div>':'<div>Tu n\'as pas encore d\'ami dans Brawn.</div><button class="btn primary block" data-act="toamis">Ajouter un ami</button>'));
+    (fr.length?'<div class="list">'+fr.map(function(f){return '<div class="li">'+avatar(f.pseudo)+who(f)+'<button class="btn sm primary" data-soc="share" data-u="'+esc(f.username)+'">Envoyer</button></div>'}).join('')+'</div>':'<div>Tu n\'as pas encore d\'ami dans Brawn.</div><button class="btn primary block" data-act="toamis">Ajouter ou inviter un ami</button>'));
 }
 var SENDERR={not_friends:'Vous n\'êtes plus amis : message non envoyé.',too_many:'Trop de messages d\'un coup. Attends une minute.',too_long:'Message trop long.',empty:'Message vide.'};
 async function sendMsg(u,body,share){
@@ -1794,6 +1806,194 @@ async function socSubmit(f){
 }
 function mrepHtml(){return S.mrep.map(function(r){
   return '<div class="card stack" style="gap:10px"><div class="row between wrapr"><span class="pill'+(r.done?' ok':' acc')+'">'+(r.done?'Traité':'À traiter')+'</span><span class="muted small">'+esc(new Date(r.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+'</span></div><div><b>Message signalé</b><div class="muted small wrapt">Écrit par '+esc(r.sender)+', signalé par '+esc(r.reporter)+'</div></div><div class="wrapt" style="white-space:pre-wrap">'+esc(r.body)+'</div><div class="row wrapr"><button class="btn sm'+(r.done?'':' primary')+'" data-act="mrset" data-id="'+(+r.id)+'" data-v="'+(r.done?'open':'done')+'">'+(r.done?'Rouvrir':'Marquer comme traité')+'</button><button class="btn sm" data-act="view" data-u="'+esc(r.sender)+'">Voir le profil</button><button class="btn sm danger" data-act="mrset" data-id="'+(+r.id)+'" data-v="delete">Supprimer</button></div></div>'}).join('')}
+
+/* ---------- inviter un ami ---------- */
+var UA=navigator.userAgent||'';
+function siteUrl(){return location.origin+location.pathname}
+function invitedBy(){var v=lsGet('brawn-invite')||'';return /^[a-z0-9._-]{3,30}$/.test(v)?v:''}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
+}
+async function inviteFriend(){
+  var u=S.auth.u,url=siteUrl()+'?ami='+encodeURIComponent(u),text='Rejoins-moi sur Brawn pour suivre tes séances de musculation. Mon identifiant : '+u;
+  if(navigator.share){try{await navigator.share({text:text,url:url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  toast(await copyText(text+'\n'+url)?'Invitation copiée. Colle-la dans un message.':'Copie impossible. Ton lien : '+url);
+}
+function inviteCard(){
+  return '<div class="card stack" style="gap:10px"><h3>Inviter un ami</h3><div class="muted small">Envoie le lien de Brawn par message. Ton identifiant est dans l\'invitation : ton ami pourra t\'ajouter après son inscription.</div><button class="btn primary block" data-act="invite">Envoyer une invitation</button></div>';
+}
+/* Personne arrivée par un lien d'invitation : rien n'est envoyé sans son accord. */
+function invitedCard(){
+  var u=invitedBy();if(!u||S.auth.role!=='user'||!S.soc.ready||S.soc.off)return '';
+  if(u===S.auth.u||S.soc.list.some(function(f){return f.username===u}))return '';
+  return '<div class="card stack" style="gap:12px"><div><h3>Invitation de '+esc(u)+'</h3><div class="muted small">Envoie une demande pour échanger des messages et des séances.</div></div><div class="row"><button class="btn primary grow" data-act="invok">Envoyer une demande</button><button class="btn" data-act="invno">Ignorer</button></div></div>';
+}
+async function acceptInvite(b){
+  b.disabled=true;
+  try{
+    var r=await rpc('friend_request',{u:invitedBy()});
+    toast({sent:'Demande envoyée.',accepted:'Vous êtes maintenant amis.',already:'Vous êtes déjà amis.',pending:'Demande déjà envoyée.',not_found:'Ce compte n\'existe plus.'}[r]||'Demande impossible.');
+    lsDel('brawn-invite');await socLoad();doRender('keep');
+  }catch(e){b.disabled=false;toast('Demande impossible pour le moment.')}
+}
+
+/* ---------- installation sur l'écran d'accueil ---------- */
+var installEvt=null;
+var isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAndroid=/Android/.test(UA);
+/* navigateur intégré à une autre application : l'installation y est impossible */
+var inApp=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat/i.test(UA);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvt=e});
+window.addEventListener('appinstalled',function(){installEvt=null;lsSet('brawn-install','1');closeSheet()});
+function isInstalled(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+function installSteps(){
+  if(inApp)return ['Ouvre le menu de cette page, souvent <b>•••</b> en haut à droite.','Choisis <b>Ouvrir dans le navigateur</b>, ou copie le lien ci-dessous et colle-le dans '+(isIOS?'Safari':'Chrome')+'.','Connecte-toi, puis ouvre <b>Réglages > Installer Brawn</b>.'];
+  if(isIOS)return ['Touche le bouton <b>Partager</b> du navigateur (un carré avec une flèche vers le haut). S\'il n\'est pas visible, touche d\'abord <b>•••</b> à côté de l\'adresse.','Fais défiler, puis choisis <b>Sur l\'écran d\'accueil</b>.','Laisse <b>Ouvrir comme app web</b> activé si l\'option apparaît, puis touche <b>Ajouter</b>.','Ouvre Brawn avec sa nouvelle icône et connecte-toi une fois. Tes données sont déjà en ligne.'];
+  if(isAndroid)return ['Ouvre le menu du navigateur (<b>⋮</b> ou <b>☰</b>).','Choisis <b>Ajouter à l\'écran d\'accueil</b> ou <b>Installer l\'application</b>.','Confirme, puis ouvre Brawn avec sa nouvelle icône.'];
+  return ['<b>Chrome ou Edge</b> : clique sur l\'icône d\'installation dans la barre d\'adresse.','<b>Safari sur Mac</b> : menu Fichier, puis Ajouter au Dock.','<b>Sur téléphone</b> : ouvre Brawn dans Safari ou Chrome, puis reviens sur cette page.'];
+}
+function openInstall(first){
+  lsSet('brawn-install','1');
+  openSheet('Installer Brawn','<div><div class="eyebrow">'+(first?'Avant de commencer':'Installation')+'</div><h2>'+(inApp?'Ouvre Brawn dans ton navigateur':'Garde Brawn à portée de main')+'</h2></div>'+
+    '<div class="muted">'+(inApp?'Tu es dans le navigateur d\'une autre application. Brawn ne peut pas y être installé.':'Avec une icône sur ton écran d\'accueil, Brawn s\'ouvre comme une application. Rien à télécharger depuis un magasin.')+'</div>'+
+    (installEvt&&!inApp?'':'<ol class="stp">'+installSteps().map(function(x){return '<li><span>'+x+'</span></li>'}).join('')+'</ol>')+
+    '<div class="row">'+(inApp?'<button class="btn primary grow" data-act="copysite">Copier le lien</button>':installEvt?'<button class="btn primary grow" data-act="installnow">Installer</button>':'')+'<button class="btn grow'+(inApp||installEvt?'':' primary')+'" data-act="sheetclose">'+(inApp||installEvt?'Plus tard':'Compris')+'</button></div>');
+}
+async function installNow(){var e=installEvt;installEvt=null;closeSheet();if(!e)return;try{await e.prompt()}catch(x){}}
+/* Affiché une seule fois par appareil, à la première arrivée sur l'accueil. */
+var installT=0;
+function maybeInstall(){
+  if(installT||lsGet('brawn-install')||isInstalled()||!(isIOS||isAndroid))return;
+  installT=setTimeout(function(){installT=0;
+    if(!lsGet('brawn-install')&&S.auth&&S.auth.role==='user'&&S.profile&&route()==='accueil'&&!sheetEl&&!demoEl&&!updEl&&!inputFocused())openInstall(true)},1500);
+}
+function installCard(){
+  return isInstalled()?'':'<div class="card stack" style="gap:10px"><h3>Installer Brawn</h3><div class="muted small">Ajoute l\'icône à ton écran d\'accueil pour ouvrir Brawn comme une application.</div><button class="btn block" data-act="install">Voir les étapes</button></div>';
+}
+function inAppNote(){return inApp?'<div class="banner" style="margin:0"><span class="small">Tu es dans le navigateur d\'une autre application. Ouvre Brawn dans '+(isIOS?'Safari':'Chrome')+' avant de te connecter.</span><button class="btn sm" data-act="install">Comment faire</button></div>':''}
+
+/* ---------- image de séance (format story, 1080 × 1920) ----------
+   L'image est dessinée sur l'appareil. Ni l'image ni la photo choisie en fond ne sont envoyées à Brawn. */
+var STORY={
+  nuit:{l:'Nuit',fg:'#ffffff',mut:'#aeb9cb',acc:'#ffb21f',ink:'#201200',tile:'rgba(255,255,255,.09)',fig:{fg:'#ffffff','surface2':'#17213a',accent:'#ffb21f'}},
+  ambre:{l:'Ambre',fg:'#201200',mut:'#5a3700',acc:'#201200',ink:'#ffc04a',tile:'rgba(32,18,0,.11)',fig:{fg:'#201200','surface2':'#ffb02e',accent:'#ffffff'}},
+  photo:{l:'Ma photo',fg:'#ffffff',mut:'#dfe4ee',acc:'#ffb21f',ink:'#201200',tile:'rgba(10,15,24,.5)'}
+};
+var story=null;
+function storyData(k){
+  var s=summaryOf(k),reps=0,fig='';
+  S.log[k].items.forEach(function(x){x.sets.forEach(function(on,j){if(on)reps+=val(x,'reps',j)||0})});
+  s.rec.concat(s.items).some(function(x){if(MOVE.has(x.n)){fig=x.n;return true}});
+  s.big=s.vol?[fmtN(s.vol),'kg soulevés']:reps?[fmtN(reps),reps>1?'répétitions':'répétition']:[String(s.done),s.done>1?'séries validées':'série validée'];
+  s.fig=fig;return s;
+}
+function loadImg(src){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=src})}
+/* Dessine le mouvement, puis le recadre au plus près pour qu'il remplisse l'image. */
+async function figImg(name,st){
+  async function draw(svg){
+    var x=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="996" ').replace(/var\(--([a-z0-9-]+)\)/g,function(_,v){return st.fig[v]||st.fig.fg});
+    if(st===STORY.ambre)x=x.replace(/#aeb9cb/g,'#4a2c00').replace(/#66758f/g,'#8a5608').replace(/#3a4a64|#1a2435/g,'#c47a08');
+    var im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)),cv=document.createElement('canvas'),c=cv.getContext('2d',{willReadFrequently:true}),W=cv.width=1200,H=cv.height=996;
+    c.drawImage(im,0,0,W,H);
+    var d=c.getImageData(0,0,W,H).data,x0=W,x1=0,y0=H,y1=0;
+    for(var y=0;y<H;y+=2)for(var q=0;q<W;q+=2)if(d[(y*W+q)*4+3]>20){if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y}
+    return x1>x0&&y1>y0?{cv:cv,x:x0,y:y0,w:x1-x0+2,h:y1-y0+2}:null;
+  }
+  var svg=MOVE.svg(name),a=await draw(svg);
+  /* mouvement allongé : la position la plus haute se lit mieux */
+  if(a&&a.h<a.w*.62)for(var u=0;u<2;u++){var o=await draw(svg.replace(/^(<svg[^>]*>)[\s\S]*<\/svg>$/,function(_,h){return h+MOVE.frame(name,u)+'</svg>'}));if(o&&o.h>a.h)a=o}
+  return a;
+}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function storyDraw(d,style,photo){
+  var W=1080,H=1920,X=84,IW=W-2*X,st=STORY[style],cv=document.createElement('canvas'),c=cv.getContext('2d'),g;
+  cv.width=W;cv.height=H;
+  function font(px,w){c.font=(w||800)+' '+px+'px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'}
+  /* réduit la taille, puis coupe le texte s'il reste trop long */
+  function text(t,x,y,px,o){
+    o=o||{};var mw=o.max||IW,mn=o.min||px*.55;font(px,o.w);while(px>mn&&c.measureText(t).width>mw){px-=2;font(px,o.w)}
+    if(c.measureText(t).width>mw){while(t.length>1&&c.measureText(t+'…').width>mw)t=t.slice(0,-1);t=t.trim()+'…'}
+    c.fillStyle=o.c||st.fg;c.textAlign=o.a||'left';c.fillText(t,x,y);var w=c.measureText(t).width;c.textAlign='left';return w;
+  }
+  function glow(x,y,r,col){g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(style==='ambre'){g=c.createLinearGradient(0,0,W*.5,H);g.addColorStop(0,'#ffcb63');g.addColorStop(1,'#f59a0a');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  else{c.fillStyle='#0a0f18';c.fillRect(0,0,W,H)}
+  if(style==='nuit'){glow(W*.95,120,900,'rgba(255,150,30,.42)');glow(0,900,900,'rgba(48,84,214,.42)');glow(W,1800,800,'rgba(140,60,190,.3)')}
+  if(style==='photo'&&photo){
+    var q=Math.max(W/photo.width,H/photo.height),pw=photo.width*q,ph=photo.height*q;c.drawImage(photo,(W-pw)/2,(H-ph)/2,pw,ph);
+    g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(6,9,16,.62)');g.addColorStop(.22,'rgba(6,9,16,.08)');g.addColorStop(.36,'rgba(6,9,16,.12)');g.addColorStop(.56,'rgba(6,9,16,.76)');g.addColorStop(1,'rgba(6,9,16,.94)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  }else if(d.fig){
+    try{var f=await figImg(d.fig,st),k=Math.min(IW*.94/f.w,500/f.h);if(style==='nuit')glow(W/2,590,430,'rgba(255,255,255,.11)');c.drawImage(f.cv,f.x,f.y,f.w,f.h,(W-f.w*k)/2,812-f.h*k,f.w*k,f.h*k)}catch(e){}
+  }
+  c.textBaseline='alphabetic';
+  /* haut et bas laissés libres : l'interface des stories les recouvre */
+  var bw=text('Brawn',X,282,64);text('.',X+bw+2,282,64,{c:style==='ambre'?'#ffffff':st.acc});
+  if(d.date)text(fmtDate(d.date,{day:'numeric',month:'long',year:'numeric'}),W-X,280,36,{c:st.mut,w:600,a:'right',max:560});
+  text('Séance terminée',X,882,38,{c:style==='ambre'?st.mut:st.acc,w:700});
+  text(d.name,X,972,92,{min:54});
+  text(d.big[0],X-6,1192,232,{min:120,c:style==='ambre'?st.fg:st.acc,w:850});
+  text(d.big[1],X,1254,48,{w:700});
+  var tiles=[[d.done+'/'+d.tot,'séries']];if(d.min)tiles.push([d.min+' min','durée']);tiles.push(d.rec.length?[String(d.rec.length),d.rec.length>1?'records battus':'record battu']:[String(d.items.length),d.items.length>1?'exercices':'exercice']);
+  var gap=20,tw=(IW-gap*(tiles.length-1))/tiles.length;
+  tiles.forEach(function(t,i){var x=X+i*(tw+gap),hot=d.rec.length&&i===tiles.length-1;rrect(c,x,1296,tw,142,34);c.fillStyle=hot?st.acc:st.tile;c.fill();
+    text(t[0],x+28,1366,58,{max:tw-56,c:hot?st.ink:st.fg});text(t[1],x+28,1410,31,{max:tw-56,w:600,c:hot?st.ink:st.mut})});
+  var rows=d.rec.length?d.rec.map(function(r){return [r.n,r.v]}):d.items.map(function(x){return [x.n,x.s+(x.s>1?' séries':' série')]});
+  rows.slice(0,rows.length===3?3:rows.length>3?2:3).forEach(function(r,i){var y=1504+i*56;var vw=0;font(38,750);vw=Math.min(430,c.measureText(r[1]).width);text(r[1],W-X,y,38,{a:'right',max:430,w:750,c:style==='ambre'?st.fg:d.rec.length?st.acc:st.fg});text(r[0],X,y,38,{max:IW-vw-36,w:600,min:32})});
+  if(rows.length>3)text('et '+(rows.length-2)+(d.rec.length?' autres records':' autres exercices'),X,1616,34,{c:st.mut,w:600});
+  return cv;
+}
+function openStory(k){
+  closeSheet();story={k:k,d:storyData(k),style:'nuit',photo:null,n:0};
+  openSheet('Image de ta séance','<div class="row between"><h2>Ton image</h2><button class="btn sm" data-act="sheetclose">Fermer</button></div>'+
+    '<div class="stw"><img id="st-img" alt="Aperçu de l\'image de ta séance"></div>'+
+    '<div class="seg" role="group" aria-label="Fond de l\'image">'+Object.keys(STORY).map(function(s){return '<button data-act="ststyle" data-v="'+s+'">'+STORY[s].l+'</button>'}).join('')+'</div>'+
+    '<input type="file" id="st-file" accept="image/*" hidden><div class="muted small" id="st-note"></div>'+
+    '<div class="row"><button class="btn primary grow" data-act="stshare" id="st-share" disabled>Partager</button><button class="btn grow" data-act="stsave" id="st-save" disabled>Enregistrer</button></div>');
+  document.getElementById('st-file').addEventListener('change',async function(){
+    var f=this.files[0],me=story;this.value='';if(!f||!me)return;var u=URL.createObjectURL(f);
+    try{var im=await loadImg(u);if(story!==me)return;me.photo=im;me.style='photo';paintStory()}catch(e){toast('Cette photo ne peut pas être lue. Essaie avec une autre.')}
+  });
+  paintStory();
+}
+async function paintStory(){
+  var me=story,n=++me.n,cv,img=document.getElementById('st-img');if(!img)return;
+  sheetEl.querySelectorAll('[data-act=ststyle]').forEach(function(b){var on=b.dataset.v===me.style;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.getElementById('st-note').textContent=me.style==='photo'?'Ta photo reste sur ton appareil. Touche encore « Ma photo » pour en changer.':'L\'image montre tes résultats du jour, jamais ton poids.';
+  var sh=document.getElementById('st-share'),sv=document.getElementById('st-save');sh.disabled=sv.disabled=true;
+  try{
+    cv=await storyDraw(me.d,me.style,me.photo);
+    var blob=await new Promise(function(ok,ko){cv.toBlob(function(b){b?ok(b):ko(new Error('blob'))},'image/jpeg',.93)});
+    if(story!==me||me.n!==n||!img.isConnected)return;
+    me.file=new File([blob],'brawn-'+(me.d.date||'seance')+'.jpg',{type:'image/jpeg'});
+    if(me.url)URL.revokeObjectURL(me.url);me.url=URL.createObjectURL(blob);img.src=me.url;
+    sh.hidden=!(navigator.canShare&&navigator.canShare({files:[me.file]}));sv.classList.toggle('primary',sh.hidden);sh.disabled=sv.disabled=false;
+  }catch(e){toast('L\'image n\'a pas pu être créée sur cet appareil.')}
+}
+function storyStyle(v){if(v==='photo'&&(!story.photo||story.style==='photo')){document.getElementById('st-file').click();return}story.style=v;paintStory()}
+function saveStory(){var a=document.createElement('a');a.href=story.url;a.download=story.file.name;document.body.appendChild(a);a.click();a.remove()}
+async function shareStory(){try{await navigator.share({files:[story.file]})}catch(e){if(!e||e.name!=='AbortError')toast('Partage impossible. Utilise « Enregistrer ».')}}
+
+/* ---------- confidentialité ---------- */
+function privacyHtml(){
+  function b(t,x){return '<section><h3>'+t+'</h3>'+x+'</section>'}function p(x){return '<p>'+x+'</p>'}function l(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+  return '<div class="lgl">'+
+  p('Cette page explique quelles données Brawn enregistre, qui peut les voir et comment les supprimer.')+
+  b('En bref',l(['Brawn n\'affiche pas de publicité, ne vend pas tes données et n\'utilise aucun outil de mesure d\'audience.','L\'administrateur de Brawn peut consulter tes données, y compris ton poids, tes mensurations et tes photos.','Tes amis ne voient que ton identifiant, ton pseudo et ce que tu leur envoies.','Tu peux supprimer ton compte et ses données à tout moment dans Réglages.']))+
+  b('Données enregistrées',l(['<b>Compte</b> : prénom, nom, date de naissance, adresse e-mail, pays, identifiant et mot de passe. Le mot de passe est conservé sous une forme chiffrée irréversible, que l\'administrateur ne peut pas lire.','<b>Profil</b> : pseudo, objectif, poids visé, date visée, lieu, niveau, nombre de séances et thème choisi.','<b>Entraînement</b> : programme, séances, charges, répétitions, durées et dates.','<b>Corps</b> : poids, mensurations et photos, si tu les ajoutes. Ces données peuvent révéler des informations sur ta santé. Elles sont enregistrées avec ton accord.','<b>Échanges</b> : liste d\'amis, demandes, blocages, messages, séances partagées et signalements.']))+
+  b('Utilisation',p('Ces données servent à faire fonctionner ton compte, à créer ton programme, à afficher ta progression, à échanger avec tes amis et à traiter les signalements. La date de naissance sert à vérifier l\'âge minimum de 13 ans.'))+
+  b('Qui peut voir tes données',l(['<b>Toi</b>, une fois connecté.','<b>L\'administrateur</b> : ton compte, ton profil, tes séances, ton poids, tes mensurations, tes photos et tes signalements. Il ne peut pas modifier tes séances ni tes mesures. Il peut supprimer un compte.','<b>Tes amis</b> : ton identifiant, ton pseudo, tes messages et les séances que tu leur envoies. Un bilan envoyé contient tes charges et tes résultats du jour.','<b>Les autres utilisateurs</b> : rien de ton profil. Une personne qui connaît ton identifiant peut t\'envoyer une demande d\'ami.']))+
+  b('Messages',p('Les messages ne sont pas chiffrés de bout en bout. Dans l\'application, l\'administrateur ne voit que les messages signalés. La personne qui gère la base de données peut techniquement lire tous les messages. N\'envoie rien de confidentiel.'))+
+  b('Hébergement et services utilisés',l(['<b>Supabase</b> héberge les comptes, les données, les messages et les photos. Tes données peuvent donc être traitées hors de ton pays.','<b>GitHub Pages</b> et <b>jsDelivr</b> fournissent les fichiers de l\'application. <b>Google Fonts</b> fournit la police du thème Origine. Ces services reçoivent ton adresse IP et des informations sur ton navigateur, comme pour tout site web.']))+
+  b('Sur ton appareil',p('Brawn conserve dans ton navigateur ta session de connexion, ton thème, l\'affichage du guide d\'installation et, le cas échéant, l\'identifiant de la personne qui t\'a invité. Il n\'y a pas de cookie publicitaire.')+p('L\'image de séance est créée sur ton appareil. Elle n\'est pas envoyée à Brawn, ni la photo choisie comme fond. Elle devient visible par d\'autres seulement si tu la partages.'))+
+  b('Durée et suppression',p('Tes données sont conservées tant que ton compte existe. Dans Réglages, « Supprimer mon compte » efface ton compte, tes séances, tes mesures, tes photos, tes amis, tes messages et tes signalements. Tu peux aussi effacer seulement ton historique. Des journaux techniques ou des sauvegardes de l\'hébergeur peuvent subsister pendant une durée limitée.'))+
+  b('Tes droits',p('Tu peux consulter et corriger tes données dans l\'application, les exporter dans Réglages, ou retirer ton accord en les supprimant. Pour toute question ou demande, utilise <b>Réglages > Signaler</b>, type « Question sur mes données » : le message arrive à l\'administrateur. Tu peux aussi t\'adresser à l\'autorité de protection des données de ton pays : le PFPDT en Suisse, la CNIL en France.'))+
+  b('Moins de 18 ans',p('Brawn est accessible dès 13 ans. Si tu es mineur, parle de ton inscription avec un parent. Selon ton pays, son accord peut être obligatoire. N\'accepte que des amis que tu connais, et signale tout message qui te met mal à l\'aise.'))+
+  b('Modifications',p('Cette page est mise à jour si le fonctionnement de Brawn change. Dernière mise à jour : 28 décembre 2026.'))+'</div>';
+}
+function openPrivacy(){openSheet('Confidentialité','<div class="row between"><h2>Confidentialité</h2><button class="btn sm" data-act="sheetclose">Fermer</button></div>'+privacyHtml())}
+function privacyPage(){return '<div class="wrap"><div class="stack thr"><div><button class="back" data-act="privback">'+ico('back')+'Retour</button><h1>Confidentialité</h1></div><div class="card">'+privacyHtml()+'</div></div></div>'}
+function privacyLink(t){return '<button type="button" class="back lk" data-act="privacy">'+t+'</button>'}
 
 /* ---------- user views ---------- */
 function onboardingView(){
@@ -1851,14 +2051,14 @@ function homeView(){
   var now=new Date(),todayK=dkey(now),s=sessionByDow(now.getDay()),pf=S.profile||{};
   var dateTxt=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   var w=wlist(),cur=w.length?w[w.length-1].kg:null,startW=w.length?w[0].kg:null;
-  var h='<div class="stack"><div><div class="eyebrow">'+esc(dateTxt)+'</div><h1>Bonjour '+esc(displayName())+'</h1></div>';
+  var h='<div class="stack"><div><div class="eyebrow">'+esc(dateTxt)+'</div><h1>Bonjour '+esc(displayName())+'</h1></div>'+invitedCard();
   if(s){
     var e=S.log[todayK+'_'+s.id],c=counts(viewItems(s,e)),pct=c.tot?Math.round(100*c.done/c.tot):0;
     var label=e&&e.done?'Séance validée':(c.done>0?'Reprendre la séance':'Commencer la séance');
     h+='<div class="hero"><div class="hero-h"><div><div class="row between"><span class="eyebrow">Séance du jour'+(e&&e.done?'<span class="val"> · validée</span>':'')+'</span>'+(e&&e.done?'<span class="stamp">Validée</span>':'')+'</div>'+
        '<h2 class="hero-t wrapt">'+esc(s.name)+'</h2><p class="line muted" style="margin:0">'+esc(s.focus)+'</p></div>'+ringSvg(pct)+'</div>'+
        '<div class="hero-n"><b class="num">'+c.done+'</b><span>sur '+c.tot+' séries · '+viewItems(s,e).length+' exercices</span></div><div class="bar hero-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
-       '<button class="btn primary block" data-go="seance-'+esc(s.id)+'">'+label+'</button></div>';
+       '<button class="btn primary block" data-go="seance-'+esc(s.id)+'">'+label+'</button>'+(e&&e.done&&c.done?'<button class="btn block" data-act="recap" data-v="'+esc(todayK+'_'+s.id)+'">Résumé et image</button>':'')+'</div>';
   } else {
     var nx=null,d=new Date(now);
     for(var i=1;i<=7;i++){d.setDate(d.getDate()+1);if(sessionByDow(d.getDay())){nx=sessionByDow(d.getDay());break}}
@@ -2140,10 +2340,10 @@ function settingsView(){
      '<div class="f2"><div><label for="s-goal">Poids visé (kg)</label><input type="number" id="s-goal" inputmode="decimal" step="0.5" min="30" max="200" data-set-m="goal" value="'+esc(pf.goal||'')+'"></div>'+
      '<div><label for="s-gd">Date de l\'objectif</label><input type="date" id="s-gd" data-set-m="goalDate" value="'+esc(pf.goalDate||'')+'"></div></div></div>';
   } else h+='<div class="card muted small">Cette personne n\'a pas encore rempli son profil (poids, objectif).</div>';
-  if(isU)h+=themeCard();
+  if(isU)h+=themeCard()+installCard();
   h+='<div class="card stack" style="gap:10px"><h3>Programme</h3><div class="muted small">Chaque séance se modifie depuis sa page : exercices, séries, repos, jour de la semaine. La bibliothèque permet d\'ajouter des exercices en un geste.</div><button class="btn block" data-go="seances">Gérer mes séances</button>'+
    '</div>'+programCard()+
-   '<div class="card stack" style="gap:10px"><h3>Données</h3><div class="muted small">Les données sont enregistrées en ligne. L\'administrateur peut consulter le profil. Pour changer ton mot de passe, utilise « Mot de passe oublié » sur l\'écran de connexion.</div>'+
+   '<div class="card stack" style="gap:10px"><h3>Données</h3><div class="muted small">Les données sont enregistrées en ligne. L\'administrateur peut consulter le profil. Pour changer ton mot de passe, utilise « Mot de passe oublié » sur l\'écran de connexion.</div>'+'<button class="btn block" data-act="privacy">Lire la page de confidentialité</button>'+
    '<button class="btn block" data-act="export">Exporter les données</button>'+
    (S.showExport?'<textarea readonly id="exportTa" style="font-size:.72rem;min-height:140px">'+esc(exportJson())+'</textarea>':'')+
    (S.confirm==='reset'?'<button class="btn block danger" data-act="reset2">Confirmer la suppression de tout l\'historique</button><button class="btn block" data-act="noconfirm">Annuler</button>':'<button class="btn block danger" data-act="reset">Supprimer l\'historique</button>')+'</div>';
@@ -2213,7 +2413,7 @@ function usersView(){
   return h+'<div class="muted small">En consultant un profil, tu vois ses séances, ses validations, son poids, ses mensurations et ses photos en lecture seule.</div></div>';
 }
 
-var REPTYPES=['Problème technique','Suggestion','Contenu ou comportement à signaler'];
+var REPTYPES=['Problème technique','Suggestion','Contenu ou comportement à signaler','Question sur mes données'];
 function reportsView(){
   var list=(S.reports||[]).slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)});
   var open=list.filter(function(r){return r.status!=='done'}).length+S.mrep.filter(function(r){return !r.done}).length;
@@ -2404,6 +2604,19 @@ document.addEventListener('click',async function(ev){
       try{if(S.viewU===t.dataset.u)unsubscribeUser();await purge(t.dataset.u,true);toast('Compte supprimé.')}catch(e){fail(e)}
       break;
     case 'theme': brawnTheme(t.dataset.v,true);if(S.profile&&S.auth.role!=='admin'){S.profile.theme=t.dataset.v;saveProfile()}doRender('keep');break;
+    case 'invite': inviteFriend();break;
+    case 'invok': acceptInvite(t);break;
+    case 'invno': lsDel('brawn-invite');doRender('keep');break;
+    case 'install': openInstall();break;
+    case 'installnow': installNow();break;
+    case 'copysite': toast(await copyText(siteUrl())?'Lien copié.':'Copie impossible.');break;
+    case 'recap': if(S.log[t.dataset.v])showSummary(t.dataset.v);break;
+    case 'story': if(S.log[S.sumKey])openStory(S.sumKey);break;
+    case 'ststyle': storyStyle(t.dataset.v);break;
+    case 'stshare': shareStory();break;
+    case 'stsave': saveStory();break;
+    case 'privacy': openPrivacy();break;
+    case 'privback': if(S.auth)go('reglages');else{history.replaceState(null,'',location.pathname);doRender(true)}break;
     case 'noconfirm': S.confirm='';doRender('keep');break;
     case 'mkey': S.mkey=t.dataset.v;doRender('keep');break;
     case 'delme': S.confirm='delme:'+t.dataset.v;doRender('keep');break;
@@ -2523,7 +2736,7 @@ document.addEventListener('submit',async function(ev){
     if(uid==='admin'){bad('Cet identifiant est réservé.');return}
     var pp=pwProblem(spw,uid);if(pp){bad(pp);return}
     if(spw!==spw2){bad('Les deux mots de passe sont différents.');return}
-    if(!document.getElementById('su-ok').checked){bad('Accepte le partage avec l\'administrateur pour continuer.');return}
+    if(!document.getElementById('su-ok').checked){bad('Lis la page de confidentialité et coche la case pour continuer.');return}
     sb.disabled=true;se.textContent='';S.signErr='';
     try{
       var fr=await client.rpc('username_free',{u:uid});
@@ -2673,7 +2886,9 @@ client.auth.onAuthStateChange(function(ev){
   if(ev==='PASSWORD_RECOVERY'){S.recovery=true;try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}doRender(true)}
   else if(ev==='SIGNED_OUT'&&S.auth){S.auth=null;doRender(true)}
 });
-if(/[?&](code|maj)=/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+var am=/[?&]ami=([a-z0-9._-]{3,30})(?:&|$)/i.exec(location.search);
+if(am){lsSet('brawn-invite',am[1].toLowerCase());S.signup=true}
+if(/[?&](code|maj|ami)=/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 (async function restore(){
   try{var gs=await client.auth.getSession();if(gs&&gs.data&&gs.data.session&&!S.recovery)await enterSession()}catch(e){}
 })().then(function(){
